@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/python/
+src-tauri/target/
+src-tauri/gen/
+*.log
+
+*.db*
+*.sqlite*
+.env*
+node.exe
