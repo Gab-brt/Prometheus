@@ -1,6 +1,6 @@
-# Prometheus 0.1 — Atelier Python
+# Prometheus 0.2 — Parcours Python
 
-Première version locale pour Windows 11 x64. La priorité est de savoir lire, prédire et écrire du Python sans assistance.
+Application locale pour Windows 11 x64. La priorité est de savoir lire, prédire et écrire du Python sans assistance.
 
 ## Démarrer
 
@@ -8,13 +8,14 @@ Dans le dossier Prometheus-Windows, lancer **Prometheus.cmd**. Pour une archive 
 
 ## Première séance
 
-1. Dans **Les boucles**, cliquer sur un cube, puis parcourir les tours. Avant chaque clic, prédire la prochaine valeur de i.
-2. Choisir **Prédire**, répondre au quiz puis expliquer à voix haute pourquoi la dernière borne est exclue.
-3. Passer à **Écrire**. Le résultat attendu reste visible en entraînement. Le bouton Exécuter lance le programme. Vérifier teste la sortie et certains éléments de structure. Après trois échecs, une correction est disponible.
-4. Activer le mode examen pour un brouillon distinct sans indices. Pour reproduire les conditions sur papier, écrire d'abord la solution à la main puis la recopier sans correction.
-5. Ouvrir **Progression** pour reprendre les erreurs et **Flashcards** pour réviser les six cartes. Les coches correspondent à des résultats sur des activités précises. Elles ne mesurent pas la maîtrise générale.
+1. Ouvrir **Apprendre**. Le phénix indique l’activité actuelle. Cliquer sur **Commencer** ou sur la vignette. **Archipels** permet de choisir parmi six îles Python. Les boucles proposent six activités, les cinq autres îles trois chacune. Une étape rapporte ses XP à la première validation. Chaque tranche de 150 XP donne un niveau.
+2. Dans **Découvrir for**, cliquer sur un cube, puis parcourir les tours. Avant chaque clic, prédire la prochaine valeur de i.
+3. Manipuler les arguments de **range()**, puis répondre au quiz **Prédire la sortie** puis expliquer à voix haute pourquoi la dernière borne est exclue.
+4. Passer à **Écrire une boucle**. Le résultat attendu reste visible en entraînement. Le bouton Exécuter lance le programme. Vérifier teste la sortie et certains éléments de structure. Après trois échecs, une correction est disponible.
+5. Activer le mode examen pour un brouillon distinct sans indices. Pour reproduire les conditions sur papier, écrire d'abord la solution à la main puis la recopier sans correction.
+6. Terminer la question sur **while** et le compte à rebours. Ouvrir **Compétences** pour reprendre les erreurs et **Révisions** pour réviser les six cartes. Les coches correspondent à des résultats sur des activités précises. Elles ne mesurent pas la maîtrise générale.
 
-## Mes cours et Atelier Python
+## Mes projets et Atelier
 
 - Import de texte PDF (100 pages maximum), TXT, MD et PY. 10 documents maximum, chacun de 20 Mo au plus et limité à 200 000 caractères extraits. Les scans demandent une transcription préalable. L'extraction peut dégrader les formules et l'indentation.
 - Retrouver les termes du document dans des extraits à trous, avec jusqu'à 30 questions par document. Les suggestions de leçons utilisent des mots-clés.
@@ -28,8 +29,9 @@ Le service écoute sur 127.0.0.1, sur un port aléatoire. La base SQLite de l'ut
 
 ## Développement
 
-Sources React et JavaScript, Node 24, pnpm 11. Installer avec `pnpm install --ignore-scripts`, puis `pnpm build` et `pnpm start`. Le serveur utilise node:sqlite. Pour les tests unitaires, lancer `node --test tests/lessons.test.mjs`. Pour tester les interactions après compilation, lancer `node tests/smoke.mjs` avec Edge disponible. Ajouter `--ia` pour interroger Ollama sur un exemple Python fictif.
+Sources React et JavaScript, Node 24, pnpm 11. Installer avec `pnpm install --ignore-scripts`, puis `pnpm build` et `pnpm start`. Le serveur utilise node:sqlite. Pour les tests unitaires, lancer `node --test tests/*.test.mjs`. Pour tester les interactions après compilation, lancer `node tests/smoke.mjs` avec Edge disponible. Ajouter `--ia` pour interroger Ollama sur un exemple Python fictif.
 
+- src/Journey.jsx, src/journey.mjs et src/night.css gèrent le thème B, les îles et la progression.
 - src/lessons.mjs contient le parcours, les réponses et le calendrier des cartes.
 - src/main.jsx contient les vues et la progression.
 - src/Practice.jsx et src/practice.mjs assurent la révision des supports.

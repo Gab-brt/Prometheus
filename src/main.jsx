@@ -1,12 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  BookOpen,
-  SquareTerminal,
-  GraduationCap,
-  Files,
-  Layers3,
-  ChartNoAxesColumn,
   ChevronRight,
   ChevronLeft,
   Check,
@@ -18,21 +12,9 @@ import {
   CodeXml,
   Eye,
   Lightbulb,
-  Braces,
-  Clock3,
-  Plus,
-  LockKeyhole,
   ArrowUpFromLine,
   Trash2,
-  FolderOpen,
-  PanelLeft,
-  FileText,
-  Repeat2,
-  Waypoints,
-  MousePointer2,
-  Hash,
-  Star,
-  FlaskConical,
+  SquareTerminal,
 } from "lucide-react";
 import { lessons, targets, review } from "./lessons.mjs";
 import { api, run, readDoc } from "./service.mjs";
@@ -43,16 +25,16 @@ import "@fontsource/nunito/latin-900.css";
 import "./style.css";
 import Practice from "./Practice.jsx";
 
+import {
+  Frame,
+  Journey,
+  Archipelago,
+  RangeTask,
+  SettingsView,
+} from "./Journey.jsx";
+import { paths, points, extra } from "./journey.mjs";
+import "./night.css";
 const root = createRoot(document.querySelector("#root"));
-const nav = [
-  ["Apprendre", GraduationCap],
-  ["Mes cours", Files],
-  ["Atelier Python", SquareTerminal],
-  ["Flashcards", Layers3],
-  ["Progression", ChartNoAxesColumn],
-];
-const phases = ["Observer", "Prédire", "Écrire"];
-const symbols = [Hash, Waypoints, Repeat2, Layers3, Braces, Plus];
 const bird = <img src="/phenix.svg" alt="" className="bird" />;
 const map = (v, k, x) => ({ ...v, [k]: x });
 let saves = Promise.resolve();
@@ -67,12 +49,13 @@ function App({ init }) {
     ...init,
   });
   const [page, go] = useState(0),
-    [phase, step] = useState(0),
+    [phase, step] = useState(null),
     [err, fail] = useState(false);
   const { id, done, miss } = db,
     L = lessons[id];
-  const total = Object.values(done).filter((d) => d.write).length;
-  const due = lessons.filter((_, i) => !(db.cards[i]?.due > Date.now())).length;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id, page, phase]);
   useEffect(() => {
     saves = saves
       .catch(() => {})
@@ -95,123 +78,55 @@ function App({ init }) {
           },
     );
   }
-  function select(i, phase = 0) {
+  function select(i, phase = null) {
     patch({ id: i });
     go(0);
     step(phase);
   }
   function lab(code) {
     patch({ lab: code });
+    step(null);
     go(2);
   }
+  function navigate(k) {
+    go(k);
+    step(null);
+  }
+  const path = paths[id],
+    index = path.findIndex(([k]) => k === phase);
+  const advance = () => step(path.find(([k]) => !done[id]?.[k])?.[0] ?? null);
+  const current = phase === "final" ? extra.final : L;
   return (
-    <div className="shell">
-      <aside>
-        <div className="brand">{bird}Prometheus</div>
-        <nav>
-          {nav.map(([title, I], i) => (
-            <button
-              key={i}
-              className={page === i ? "on" : ""}
-              onClick={() => go(i)}
-            >
-              <I />
-              {title}
-              {i === 3 && due > 0 && <b className="count">{due}</b>}
-            </button>
-          ))}
-        </nav>
-        <div className="sidehead">
-          Parcours Python <span>{total}/6</span>
-        </div>
-        {lessons.map(({ name }, i) => {
-          let I = symbols[i];
-          return (
-            <button
-              key={i}
-              className={"lesson " + (i === id && page === 0 ? "sel" : "")}
-              onClick={() => select(i)}
-            >
-              <I />
-              {name}
-              {done[i]?.write ? (
-                <Check className="right green" />
-              ) : i === id && page === 0 ? (
-                <span className="dot" />
-              ) : null}
-            </button>
-          );
-        })}
-        <div className="offline">
-          <LockKeyhole />
-          {err ? "Sauvegarde interrompue" : "Données locales"}
-        </div>
-      </aside>
-      <div className="workspace">
-        <header>
-          <div className="row">
-            <BookOpen />
-            {nav[page][0]}
-            {!page && (
-              <>
-                <ChevronRight />
-                Python
-                <ChevronRight />
-                <strong>{L.name}</strong>
-              </>
-            )}
-          </div>
-          <div className="row progress">
-            <span>{total} sur 6</span>
-            <meter min="0" max="6" value={total} />
-          </div>
-        </header>
+    <Frame {...{ db, page, navigate, err }}>
+      {page === 0 && !phase ? (
+        <Journey key={id} {...{ db, select, step, navigate }} />
+      ) : (
         <main>
-          {err && (
-            <p className="bad">
-              Sauvegarde impossible. Copie tes réponses avant de relancer
-              l’application.
-            </p>
-          )}
-          {page === 0 && (
-            <select
-              className="smallnav"
-              value={id}
-              onChange={(e) => select(+e.target.value)}
-            >
-              {lessons.map((l, i) => (
-                <option value={i} key={i}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          )}
           {page === 0 ? (
-            <section key={id}>
-              <div className="steps">
-                {phases.map((s, i) => (
-                  <button
-                    className={phase === i ? "active" : ""}
-                    key={i}
-                    onClick={() => step(i)}
-                  >
-                    <b>
-                      {[done[id]?.see, done[id]?.quiz, done[id]?.write][i] ? (
-                        <Check />
-                      ) : (
-                        i + 1
-                      )}
-                    </b>
-                    {s}
-                  </button>
-                ))}
+            <section key={id + phase}>
+              <div className="row lessonHead">
+                <button onClick={() => step(null)}>
+                  <ArrowLeft />
+                  Parcours
+                </button>
+                <span>
+                  {path[index][1]} · {index + 1} / {path.length}
+                </span>
               </div>
-              {phase === 0 ? (
-                <Observe {...{ L, id, step, record }} />
-              ) : phase === 1 ? (
-                <Quiz {...{ L, record, step }} />
+              {phase === "see" ? (
+                <Observe {...{ L, id, record, advance }} />
+              ) : phase === "range" ? (
+                <RangeTask {...{ record, advance }} />
+              ) : phase === "quiz" || phase === "while" ? (
+                <Quiz
+                  {...{ record, advance, phase }}
+                  L={phase === "while" ? extra.while : L}
+                />
               ) : (
-                <Editor key={id} {...{ L, db, patch, record, select }} />
+                <Editor
+                  L={current}
+                  {...{ db, patch, record, advance, phase }}
+                />
               )}
             </section>
           ) : page === 1 ? (
@@ -220,12 +135,16 @@ function App({ init }) {
             <Editor db={db} patch={patch} />
           ) : page === 3 ? (
             <Cards {...{ db, patch, select }} />
-          ) : (
+          ) : page === 4 ? (
             <Stats {...{ done, miss, select, patch }} />
+          ) : page === 5 ? (
+            <Archipelago {...{ db, select }} />
+          ) : (
+            <SettingsView {...{ db, patch }} />
           )}
         </main>
-      </div>
-    </div>
+      )}
+    </Frame>
   );
 }
 function Intro({ title, children }) {
@@ -244,7 +163,9 @@ function Code({ src, line }) {
           <em>{i + 1}</em>
           <code>
             {s
-              .split(/(\b(?:if|for|in|else|def|return|print|range|\d+)\b)/g)
+              .split(
+                /(\b(?:if|while|for|in|else|def|return|print|range|\d+)\b)/g,
+              )
               .map((w, j) => (
                 <span
                   key={j}
@@ -267,7 +188,7 @@ function Code({ src, line }) {
     </div>
   );
 }
-function Observe({ L, id, step, record }) {
+function Observe({ L, id, advance, record }) {
   const [i, jump] = useState(0),
     [play, toggle] = useState(false);
   const n = L.values.length,
@@ -379,21 +300,17 @@ function Observe({ L, id, step, record }) {
           className="primary right"
           onClick={() => {
             toggle(false);
-            last ? step(1) : move(i + 1);
+            last ? advance() : move(i + 1);
           }}
         >
-          {last
-            ? "Passer au quiz"
-            : id === 2
-              ? "Tour suivant"
-              : "Étape suivante"}
+          {last ? "Suite" : id === 2 ? "Tour suivant" : "Étape suivante"}
           <ArrowRight />
         </button>
       </div>
     </>
   );
 }
-function Quiz({ L, record, step }) {
+function Quiz({ L, record, advance, phase }) {
   const [choice, pick] = useState(null),
     [wrong, setWrong] = useState([]),
     [ok, pass] = useState(false),
@@ -401,14 +318,14 @@ function Quiz({ L, record, step }) {
   const done = ok || wrong.length === 3;
   function check() {
     const good = choice === L.ok;
-    record("quiz", good, L.choices[choice]);
+    record(phase, good, L.choices[choice]);
     if (good) pass(true);
     else setWrong([...wrong, choice]);
     pick(null);
   }
   return (
     <>
-      <Intro title="Que va afficher ce programme ?">
+      <Intro title={L.hint ? L.intro : "Que va afficher ce programme ?"}>
         Tentative {Math.min(wrong.length + 1, 3)} sur 3 · Lis le programme avant
         de choisir une réponse.
       </Intro>
@@ -454,14 +371,15 @@ function Quiz({ L, record, step }) {
                 ? L.ex
                 : wrong.length >= 2
                   ? L.back
-                  : [
+                  : (L.hint ??
+                    [
                       "Repère la valeur de x juste avant la multiplication.",
                       "Le signe > accepte-t-il l’égalité ?",
                       "Identifie le départ, la borne exclue et le pas.",
                       "À quel indice commence la liste ?",
                       "Calcule d’abord f(2).",
                       "Note chaque valeur de n avant de les additionner.",
-                    ][lessons.indexOf(L)]}
+                    ][lessons.indexOf(L)])}
             </div>
           </div>
         </div>
@@ -476,16 +394,18 @@ function Quiz({ L, record, step }) {
         <button
           className="primary right"
           disabled={!done && choice === null}
-          onClick={() => (done ? step(2) : check())}
+          onClick={() =>
+            done ? (ok ? advance() : (setWrong([]), help(false))) : check()
+          }
         >
-          {done ? "À toi de coder" : "Valider"}
+          {done ? (ok ? "Suite" : "Réessayer") : "Valider"}
           <ArrowRight />
         </button>
       </div>
     </>
   );
 }
-function Editor({ L, db, patch, record, select }) {
+function Editor({ L, db, patch, record, advance, phase }) {
   const id = db.id;
   const [result, show] = useState(),
     [busy, wait] = useState(false),
@@ -494,8 +414,10 @@ function Editor({ L, db, patch, record, select }) {
     [exam, mode] = useState(false),
     [hint, help] = useState(0),
     [ai, explain] = useState("");
-  const draftKey = exam ? 'examen-'+id : id
-  const code = L ? db.drafts[draftKey] || "" : (db.lab ?? lessons[2].src)
+  const exercise = phase === "final" ? "final" : id;
+  const draftKey = exam ? "examen-" + exercise : exercise;
+  const target = L?.target ?? targets[id];
+  const code = L ? db.drafts[draftKey] || "" : (db.lab ?? lessons[2].src);
   const ref = useRef(),
     f = result?.frames?.[frame];
   function change(value) {
@@ -506,27 +428,35 @@ function Editor({ L, db, patch, record, select }) {
   async function execute(check) {
     wait(true);
     seek(0);
-    const r = await run(check?{code,exercise:id}:code);
+    const r = await run(check ? { code, exercise } : code);
     if (L && check) {
       const structure = L.need.test(code.replace(/#.*/g, ""));
-      r.success = !r.error && r.out === targets[id] && structure && r.valid;
+      r.success = !r.error && r.out === target && structure && r.valid;
       r.checked = true;
       if (!r.success) {
         attempt(n + 1);
         r.reason =
-          !r.error && r.out === targets[id]
+          !r.error && r.out === target
             ? "La sortie est correcte. Vérifie aussi les noms et la structure demandés."
             : "Compare ta sortie avec la consigne.";
       }
-      record("write", r.success, code.slice(0, 800));
-      if (r.success && exam) record("solo", true);
+      record(phase, r.success, code.slice(0, 800));
+      if (r.success && exam && phase === "write") record("solo", true);
     }
     show(r);
     wait(false);
   }
   return (
     <>
-      <Intro title={L ? "À toi de coder" : "Atelier Python"}>
+      <Intro
+        title={
+          phase === "final"
+            ? "Défi final"
+            : L
+              ? "À toi de coder"
+              : "Atelier Python"
+        }
+      >
         {L
           ? L.task
           : "Colle un extrait de Python et observe les variables ligne par ligne. Imports et accès aux fichiers indisponibles."}
@@ -577,7 +507,7 @@ function Editor({ L, db, patch, record, select }) {
           {L && (!exam || result) && (
             <>
               <strong>Résultat attendu</strong>
-              <pre>{targets[id]}</pre>
+              <pre>{target}</pre>
             </>
           )}
           <strong>{exam && !result ? "Sans aide" : "Ta sortie"}</strong>
@@ -627,7 +557,7 @@ function Editor({ L, db, patch, record, select }) {
             <>
               <CheckCircle2 />
               Sortie et structure validées
-              <button className="right" onClick={() => select((id + 1) % 6)}>
+              <button className="right" onClick={advance}>
                 Suite
                 <ArrowRight />
               </button>
@@ -741,7 +671,7 @@ function Docs({ db, patch, lab, select }) {
   ];
   return (
     <>
-      <Intro title="Mes cours">
+      <Intro title="Mes projets">
         PDF texte, TXT, Markdown ou Python · 20 Mo par fichier · 100 premières
         pages, 200 000 caractères maximum.
       </Intro>
@@ -893,7 +823,7 @@ function Cards({ db, patch, select }) {
               Voir la réponse
             </button>
           )}
-          <button onClick={() => select(id)}>Revoir la leçon</button>
+          <button onClick={() => select(id, "see")}>Revoir la leçon</button>
         </div>
       ) : (
         <div className="flash">
@@ -910,9 +840,11 @@ function Cards({ db, patch, select }) {
 function Stats({ done, miss, select, patch }) {
   return (
     <>
-      <Intro title="Ma progression">
-        Chaque coche indique une réussite enregistrée. Le mode examen signale
-        une remise sans indices affichés.
+      <Intro title="Compétences">
+        {points(done)} XP cumulés · 150 XP par niveau. Les trois activités
+        principales de chaque île sont suivies ici. Chaque coche indique une
+        réussite enregistrée. Le mode examen signale une remise sans indices
+        affichés.
       </Intro>
       <div className="stats">
         <div>
@@ -924,7 +856,13 @@ function Stats({ done, miss, select, patch }) {
         </div>
         {lessons.map((l, i) => (
           <button key={i} onClick={() => select(i)}>
-            <b>{l.name}</b>
+            <span className="statsName">
+              <b>{l.name}</b>
+              <small>
+                {paths[i].filter(([k]) => done[i]?.[k]).length} /{" "}
+                {paths[i].length} activités
+              </small>
+            </span>
             {["see", "quiz", "write", "solo"].map((k) => (
               <span key={k}>
                 {done[i]?.[k] ? <CheckCircle2 className="green" /> : "—"}
@@ -939,21 +877,21 @@ function Stats({ done, miss, select, patch }) {
         : miss.map(({ id, time, kind, details }, i) => (
             <details key={i}>
               <summary>
-                {lessons[id].name} · {kind === "quiz" ? "Quiz" : "Écriture"} ·{" "}
-                {new Date(time).toLocaleString("fr-FR")}
+                {lessons[id].name} · {paths[id].find(([k]) => k === kind)?.[1]}{" "}
+                · {new Date(time).toLocaleString("fr-FR")}
               </summary>
               <p>
                 {kind === "quiz"
                   ? "Que va afficher ce programme ?"
-                  : lessons[id].task}
+                  : (extra[kind]?.intro ??
+                    extra[kind]?.task ??
+                    lessons[id].task)}
               </p>
               <pre>
                 {kind === "quiz" ? lessons[id].q + "\n\n" : ""}Ton essai :{" "}
                 {details}
               </pre>
-              <button onClick={() => select(id, kind === "quiz" ? 1 : 2)}>
-                Réessayer
-              </button>
+              <button onClick={() => select(id, kind)}>Réessayer</button>
             </details>
           ))}
     </>

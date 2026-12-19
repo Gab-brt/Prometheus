@@ -9,8 +9,8 @@ runtime
 onmessage = async ({ data }) => {
   try {
     const py = await runtime;
-    py.globals.set("snippet", typeof data==='string'?data:data.code);
-    py.globals.set("exercise", data.exercise??-1);
+    py.globals.set("snippet", typeof data === "string" ? data : data.code);
+    py.globals.set("exercise", data.exercise ?? -1);
     const result = py.runPython(String.raw`
 import ast, io, contextlib, traceback, json, sys
 def simulate(source):
@@ -54,6 +54,8 @@ def simulate(source):
             if exercise==5: valid=valid and env.get('total')==15
         elif exercise==3:
             valid=env.get('notes')==[9,14,17]
+        elif exercise=='final':
+            valid=any(isinstance(t,ast.While) and any(isinstance(c,ast.Call) and isinstance(c.func,ast.Name) and c.func.id=='print' for c in ast.walk(t)) for t in ast.walk(tree))
         elif exercise==4:
             with contextlib.redirect_stdout(LimitedOutput()):
                 valid=all(env['triple'](x)==3*x for x in (-1,0,4,7))
