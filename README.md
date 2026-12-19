@@ -1,0 +1,44 @@
+# Prometheus 0.1 — Atelier Python
+
+Première version locale pour Windows 11 x64. La priorité est de savoir lire, prédire et écrire du Python sans assistance.
+
+## Démarrer
+
+Dans le dossier Prometheus-Windows, lancer **Prometheus.cmd**. Pour une archive ZIP, extraire tout le dossier avant le lancement. Garder les fichiers ensemble. Edge et Windows 11 sont attendus. La fenêtre de terminal réduite sert le contenu local. La fermer termine le serveur. Le serveur s'arrête après cinq minutes sans contact avec l'interface. Après une veille prolongée, relancer si nécessaire. Éviter les sessions simultanées car elles partagent la sauvegarde.
+
+## Première séance
+
+1. Dans **Les boucles**, cliquer sur un cube, puis parcourir les tours. Avant chaque clic, prédire la prochaine valeur de i.
+2. Choisir **Prédire**, répondre au quiz puis expliquer à voix haute pourquoi la dernière borne est exclue.
+3. Passer à **Écrire**. Le résultat attendu reste visible en entraînement. Le bouton Exécuter lance le programme. Vérifier teste la sortie et certains éléments de structure. Après trois échecs, une correction est disponible.
+4. Activer le mode examen pour un brouillon distinct sans indices. Pour reproduire les conditions sur papier, écrire d'abord la solution à la main puis la recopier sans correction.
+5. Ouvrir **Progression** pour reprendre les erreurs et **Flashcards** pour réviser les six cartes. Les coches correspondent à des résultats sur des activités précises. Elles ne mesurent pas la maîtrise générale.
+
+## Mes cours et Atelier Python
+
+- Import de texte PDF (100 pages maximum), TXT, MD et PY. 10 documents maximum, chacun de 20 Mo au plus et limité à 200 000 caractères extraits. Les scans demandent une transcription préalable. L'extraction peut dégrader les formules et l'indentation.
+- Retrouver les termes du document dans des extraits à trous, avec jusqu'à 30 questions par document. Les suggestions de leçons utilisent des mots-clés.
+- Sélectionner un extrait, puis cliquer sur Atelier pour le modifier sans toucher au fichier initial. Le transfert remplace le brouillon libre. L'exécution exige un clic explicite. Le débogueur présente les valeurs avant chaque ligne et aux retours, jusqu'à 100 étapes.
+- Le bouton IA envoie uniquement un extrait (3 200 caractères maximum) à l'API locale d'Ollama sur le port 11434, si disponible. Le premier modèle local identifié est choisi. Vérifier ses explications avec le support et la trace. Les tests de sortie et les six leçons restent utilisables sans IA.
+- L'interpréteur Python embarqué via Pyodide est limité à des exercices élémentaires. Pas d'imports, de méthodes d'objets, de fichiers ni de saisie interactive. Limite de 5 000 caractères et environ 3 secondes d'exécution. Ne lancer que des extraits de confiance. Certaines solutions valides écrites différemment peuvent nécessiter une adaptation aux consignes. La validation automatique est partielle.
+
+## Données
+
+Le service écoute sur 127.0.0.1, sur un port aléatoire. La base SQLite de l'utilisateur se trouve dans `%LOCALAPPDATA%\PrometheusStudy\progression.db`. Elle contient les textes importés, les brouillons, les résultats et jusqu'à 100 erreurs, en clair. Fermer l'application et son serveur avant de copier la base pour sauvegarde. Aucun fichier original n'est modifié. Retirer un document ne supprime pas les copies transférées dans les brouillons.
+
+## Développement
+
+Sources React et JavaScript, Node 24, pnpm 11. Installer avec `pnpm install --ignore-scripts`, puis `pnpm build` et `pnpm start`. Le serveur utilise node:sqlite. Pour les tests unitaires, lancer `node --test tests/lessons.test.mjs`. Pour tester les interactions après compilation, lancer `node tests/smoke.mjs` avec Edge disponible. Ajouter `--ia` pour interroger Ollama sur un exemple Python fictif.
+
+- src/lessons.mjs contient le parcours, les réponses et le calendrier des cartes.
+- src/main.jsx contient les vues et la progression.
+- src/Practice.jsx et src/practice.mjs assurent la révision des supports.
+- public/runner.js lance Pyodide dans un worker dédié.
+- server.mjs gère le service local, SQLite et la connexion à Ollama.
+- prepare.mjs compile l'interface avec esbuild-wasm et copie le runtime Python.
+
+La distribution portable réunit dist, server.mjs, Prometheus.cmd, le binaire officiel signé node.exe 24.22.3 et les licences. Ne pas versionner de documents personnels ou de bases de progression.
+
+## Relancer après fermeture
+
+Double-cliquer sur Prometheus.cmd. L’adresse locale change au démarrage, donc une ancienne adresse Edge ne fonctionne plus. Depuis un clone Git, installer Node 24 et pnpm 11 puis exécuter les commandes de développement ci-dessus avant le premier lancement.
