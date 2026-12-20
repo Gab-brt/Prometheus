@@ -23,6 +23,7 @@ import "@fontsource/nunito/latin-700.css";
 import "@fontsource/nunito/latin-800.css";
 import "@fontsource/nunito/latin-900.css";
 import "./style.css";
+import Projects from "./Projects.jsx";
 import Practice from "./Practice.jsx";
 
 import {
@@ -48,6 +49,7 @@ function App({ init }) {
     id: 2,
     ...init,
   });
+  const [project, setProject] = useState(null);
   const [page, go] = useState(0),
     [phase, step] = useState(null),
     [err, fail] = useState(false);
@@ -130,7 +132,9 @@ function App({ init }) {
               )}
             </section>
           ) : page === 1 ? (
-            <Docs {...{ db, patch, lab, select }} />
+            <Projects {...{ db, patch, project, setProject, select, lab }}>
+              <Docs {...{ db, patch, lab, select }} />
+            </Projects>
           ) : page === 2 ? (
             <Editor db={db} patch={patch} />
           ) : page === 3 ? (
@@ -671,7 +675,7 @@ function Docs({ db, patch, lab, select }) {
   ];
   return (
     <>
-      <Intro title="Mes projets">
+      <Intro title="Mes documents">
         PDF texte, TXT, Markdown ou Python · 20 Mo par fichier · 100 premières
         pages, 200 000 caractères maximum.
       </Intro>

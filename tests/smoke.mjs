@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -78,6 +79,74 @@ try {
   await p.getByText("Les boucles").last().waitFor();
   assert.equal(await p.locator(".stats svg").count(), 3);
   await click("Mes projets");
+  await click("Explorer la démo");
+  await p
+    .getByRole("button", { name: "Quiz sur les appels" })
+    .waitFor({ timeout: 30000 });
+  await click("Quiz sur les appels");
+  await click("rythme.py");
+  await click("Question suivante");
+  await click("affichage.py");
+  await click("Voir mon score");
+  await p.getByText("2 / 2 réponses correctes").waitFor();
+  await click("Retour au code");
+  await p.locator(".rlCode button").nth(6).click();
+  await p.locator(".rlMain button").filter({ hasText: "rythme.py" }).click();
+  await p.locator(".rlCode button").nth(6).click();
+  await p.getByText("Associe secondes au résultat de 60 / bpm.").waitFor();
+  await p.getByText("Simuler le calcul").click();
+  await p.getByLabel("bpm", { exact: true }).fill("120");
+  await p.getByText("secondes = 0.5", { exact: true }).waitFor();
+  if (process.env.REVERSE_PREVIEW)
+    await p.screenshot({ path: process.env.REVERSE_PREVIEW, fullPage: true });
+  await click("À toi de jouer");
+  await p.getByLabel("Fragment manquant").fill("bpm");
+  await click("Vérifier");
+  await p.getByText("Le texte diffère", { exact: false }).waitFor();
+  await p.getByLabel("Fragment manquant").fill("60 / bpm");
+  await click("Vérifier");
+  await p.getByText("Fragment retrouvé !").waitFor();
+  await click("Retour au code");
+  if (process.argv.includes("--ia")) {
+    await p.getByText("Tuteur IA local").click();
+    await click("Expliquer par IA");
+    await p
+      .locator(".rlReply, .rl [aria-live] p")
+      .first()
+      .waitFor({ timeout: 130000 });
+    console.log(await p.locator(".rl [aria-live]").innerText());
+    assert.equal(await p.locator(".rlReply").count(), 1);
+  }
+  await click("Fermer le projet");
+  await p.locator(".rl input[accept]").setInputFiles(
+    [
+      [
+        "main.tsx",
+        'import { card } from "./card";\nconst x = <div>{card(7)}</div>',
+      ],
+      ["card.js", "export function card(v) { return v + 1; }"],
+      ["error.py", "if x"],
+      ["test.py", 'print("hello")'],
+    ].map(([name, s]) => ({
+      name,
+      mimeType: "text/plain",
+      buffer: Buffer.from(s),
+    })),
+  );
+  await p
+    .getByText("Analyse partielle", { exact: false })
+    .waitFor({ timeout: 30000 });
+  await p.locator(".rlCode button").nth(1).click();
+  await p.locator(".rlMain button").filter({ hasText: "card.js" }).click();
+  await p.getByText("Définit card.", { exact: false }).waitFor();
+  console.log("Reverse Learning validé");
+  await click("Fermer le projet");
+  await p
+    .locator(".rl input[webkitdirectory]")
+    .setInputFiles(fileURLToPath(new URL("../src", import.meta.url)));
+  await p.getByText("Départ suggéré").waitFor({ timeout: 30000 });
+  await p.getByText("Quiz sur les appels").waitFor();
+  await click("Mes documents");
   await p.locator("input").setInputFiles({
     name: "intro.py",
     mimeType: "text/plain",
@@ -109,6 +178,7 @@ try {
   }
   console.log("6 exercices validés");
   await click("Mes projets");
+  await click("Mes documents");
   const pdf = await b.newPage();
   await pdf.setContent(
     "<p>Une boucle repete un traitement plusieurs fois.</p><p>Une fonction renvoie une valeur.</p>",

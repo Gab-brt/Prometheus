@@ -15,6 +15,7 @@ copyFileSync(
   "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
   "dist/pdf.worker.min.mjs",
 );
+copyFileSync("node_modules/typescript/lib/typescript.js", "dist/typescript.js");
 await build({
   entryPoints: ["src/main.jsx"],
   outdir: "dist",
